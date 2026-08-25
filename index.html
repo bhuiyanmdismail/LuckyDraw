@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f8fc">
+<meta name="color-scheme" content="light dark">
+<title>Smile Lucky Draw</title>
+<meta name="description" content="A simple, responsive lucky draw winner picker.">
+
+<style>
+:root{
+  --blue:#2563eb;
+  --blue-hover:#1d4ed8;
+  --blue-press:#1e40af;
+  --blue-soft:#eaf1ff;
+  --red:#ef4444;
+  --red-soft:#fff1f2;
+  --gold:#f59e0b;
+
+  --bg:#f6f8fc;
+  --surface:rgba(255,255,255,.90);
+  --surface-solid:#ffffff;
+  --surface-muted:#f8fafc;
+  --text:#0f172a;
+  --muted:#64748b;
+  --line:#dbe4ef;
+  --line-strong:#c7d4e4;
+
+  --shadow:0 24px 70px rgba(15,23,42,.10);
+  --shadow-soft:0 10px 28px rgba(15,23,42,.08);
+  --focus:0 0 0 4px rgba(37,99,235,.14);
+
+  --radius-lg:28px;
+  --radius-md:20px;
+  --radius-sm:16px;
+  --app-max:980px;
+}
+
+html[data-theme="dark"]{
+  --blue:#3b82f6;
+  --blue-hover:#60a5fa;
+  --blue-press:#2563eb;
+  --blue-soft:#122749;
+  --red:#f87171;
+  --red-soft:#351a20;
+
+  --bg:#09111f;
+  --surface:rgba(15,23,42,.90);
+  --surface-solid:#0f172a;
+  --surface-muted:#111c30;
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --line:#233149;
+  --line-strong:#31415c;
+
+  --shadow:0 26px 80px rgba(0,0,0,.34);
+  --shadow-soft:0 12px 30px rgba(0,0,0,.24);
+  --focus:0 0 0 4px rgba(96,165,250,.18);
+}
+
+*,
+*::before,
+*::after{
+  box-sizing:border-box;
+}
+
+html{
+  min-width:280px;
+  scroll-behavior:smooth;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+
+body{
+  margin:0;
+  min-width:280px;
+  min-height:100vh;
+  min-height:100dvh;
+  color:var(--text);
+  font-family:
+    "Segoe UI Variable",
+    "Segoe UI",
+    "Avenir Next",
+    "Helvetica Neue",
+    "Noto Sans",
+    Arial,
+    sans-serif;
+  background:
+    radial-gradient(circle at 10% 6%, rgba(37,99,235,.11), transparent 28%),
+    radial-gradient(circle at 92% 92%, rgba(239,68,68,.075), transparent 28%),
+    var(--bg);
+  overflow-x:hidden;
+  transition:background .28s ease,color .28s ease;
+}
+
+button,
+textarea{
+  font:inherit;
+}
+
+button{
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+
+.app{
+  width:min(var(--app-max), calc(100% - 32px));
+  min-height:100vh;
+  min-height:100dvh;
+  margin:0 auto;
+  padding:
+    max(20px, env(safe-area-inset-top))
+    0
+    max(20px, env(safe-area-inset-bottom));
+  display:flex;
+  flex-direction:column;
+}
+
+.topbar{
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  min-height:44px;
+  margin-bottom:8px;
+}
+
+.theme-toggle{
+  min-height:42px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  padding:0 13px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  color:var(--text);
+  background:var(--surface);
+  box-shadow:var(--shadow-soft);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  cursor:pointer;
+  transition:
+    transform .16s ease,
+    border-color .16s ease,
+    background .16s ease;
+}
+.theme-toggle:hover{
+  transform:translateY(-1px);
+  border-color:var(--line-strong);
+}
+.theme-toggle:active{
+  transform:translateY(0);
+}
+
+.theme-icon{
+  width:27px;
+  height:27px;
+  display:grid;
+  place-items:center;
+  flex:0 0 27px;
+  border-radius:50%;
+  color:#fff;
+  background:#0f172a;
+  font-size:14px;
+}
+html[data-theme="dark"] .theme-icon{
+  background:#f8fafc;
+  color:#0f172a;
+}
+
+.theme-label{
+  font-size:13px;
+  font-weight:750;
+}
+
+.hero{
+  text-align:center;
+  width:min(760px,100%);
+  margin:2px auto 24px;
+  padding-inline:8px;
+}
+
+.hero h1{
+  margin:0;
+  color:var(--text);
+  font-size:clamp(40px,7vw,72px);
+  line-height:1;
+  letter-spacing:clamp(-3.2px,-.045em,-1.6px);
+  font-weight:860;
+  overflow-wrap:anywhere;
+}
+
+.smile-word{
+  display:inline-block;
+  margin-right:.10em;
+  color:var(--red);
+  font-family:"Segoe Script","Brush Script MT","Lucida Handwriting",cursive;
+  font-weight:700;
+  letter-spacing:-1px;
+  transform:rotate(-3deg);
+}
+
+.hero p{
+  max-width:620px;
+  margin:12px auto 0;
+  color:var(--muted);
+  font-size:clamp(13px,2vw,16px);
+  line-height:1.65;
+  font-weight:500;
+}
+
+.draw-card{
+  position:relative;
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  background:var(--surface);
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  overflow:hidden;
+}
+
+.draw-card::before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto 0;
+  height:3px;
+  background:linear-gradient(90deg,var(--blue) 0 78%,var(--red) 78% 100%);
+  z-index:2;
+}
+
+.card-inner{
+  padding:clamp(19px,4vw,34px);
+}
+
+.input-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:12px;
+}
+
+.input-title{
+  min-width:0;
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:-.15px;
+}
+
+.participant-pill{
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  max-width:52%;
+  padding:7px 11px;
+  border-radius:999px;
+  color:var(--blue);
+  background:var(--blue-soft);
+  font-size:12px;
+  font-weight:800;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.participant-pill::before{
+  content:"";
+  width:7px;
+  height:7px;
+  flex:0 0 7px;
+  border-radius:50%;
+  background:var(--blue);
+}
+
+textarea{
+  display:block;
+  width:100%;
+  min-height:clamp(230px,34vh,310px);
+  max-height:52vh;
+  resize:vertical;
+  padding:18px 19px;
+  border:1.5px solid var(--line);
+  border-radius:var(--radius-md);
+  outline:none;
+  color:var(--text);
+  background:var(--surface-solid);
+  font-size:16px;
+  line-height:1.72;
+  font-weight:560;
+  caret-color:var(--blue);
+  transition:
+    border-color .18s ease,
+    box-shadow .18s ease,
+    background .18s ease;
+}
+textarea:hover{
+  border-color:var(--line-strong);
+}
+textarea:focus{
+  border-color:var(--blue);
+  box-shadow:var(--focus);
+}
+textarea::placeholder{
+  color:var(--muted);
+  opacity:.9;
+}
+
+.helper{
+  min-height:24px;
+  display:flex;
+  align-items:center;
+  margin:11px 2px 18px;
+  color:var(--muted);
+  font-size:12.5px;
+}
+
+.helper-tip{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+}
+
+.helper-tip::before{
+  content:"↵";
+  width:22px;
+  height:22px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--line);
+  border-radius:7px;
+  color:var(--blue);
+  background:var(--surface-muted);
+  font-weight:800;
+}
+
+.actions{
+  display:grid;
+  grid-template-columns:128px minmax(0,1fr);
+  gap:12px;
+}
+
+.btn{
+  min-width:0;
+  min-height:58px;
+  padding:0 18px;
+  border-radius:var(--radius-sm);
+  font-weight:800;
+  cursor:pointer;
+  user-select:none;
+  transition:
+    transform .15s ease,
+    box-shadow .15s ease,
+    background .15s ease,
+    border-color .15s ease,
+    opacity .15s ease;
+}
+
+.btn:hover{
+  transform:translateY(-1px);
+}
+.btn:active{
+  transform:translateY(0);
+}
+
+.btn-clear{
+  border:1px solid var(--line);
+  color:var(--text);
+  background:var(--surface-solid);
+}
+.btn-clear:hover{
+  border-color:var(--line-strong);
+  background:var(--surface-muted);
+}
+
+.btn-primary{
+  position:relative;
+  overflow:hidden;
+  border:1px solid transparent;
+  color:#fff;
+  background:var(--blue);
+  box-shadow:0 12px 28px rgba(37,99,235,.24);
+}
+.btn-primary::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.22) 48%,transparent 66%);
+  transform:translateX(-130%);
+  transition:transform .5s ease;
+}
+.btn-primary:hover{
+  background:var(--blue-hover);
+  box-shadow:0 14px 32px rgba(37,99,235,.30);
+}
+.btn-primary:hover::after{
+  transform:translateX(130%);
+}
+.btn-primary:active{
+  background:var(--blue-press);
+}
+.btn-primary:disabled{
+  opacity:.46;
+  cursor:not-allowed;
+  transform:none;
+  box-shadow:none;
+}
+.btn-primary:disabled::after{
+  display:none;
+}
+
+.last-result{
+  display:none;
+  margin-top:16px;
+  padding:15px 17px;
+  border:1px solid var(--line);
+  border-radius:17px;
+  background:var(--surface-muted);
+}
+
+.last-result.show{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  animation:fadeUp .32s ease both;
+}
+
+.last-copy{
+  min-width:0;
+}
+
+.last-copy small{
+  display:block;
+  color:var(--muted);
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:1.4px;
+  text-transform:uppercase;
+}
+
+.last-copy strong{
+  display:block;
+  margin-top:3px;
+  color:var(--text);
+  font-size:clamp(19px,4vw,27px);
+  line-height:1.22;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+
+.mini-trophy{
+  width:45px;
+  height:45px;
+  flex:0 0 45px;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  color:var(--red);
+  background:var(--red-soft);
+  font-size:22px;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+footer{
+  margin-top:auto;
+  padding:22px 12px 2px;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+}
+footer strong{
+  color:var(--text);
+}
+
+/* Fullscreen draw */
+.overlay{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:none;
+  place-items:center;
+  width:100vw;
+  height:100vh;
+  height:100dvh;
+  padding:
+    max(18px,env(safe-area-inset-top))
+    max(16px,env(safe-area-inset-right))
+    max(18px,env(safe-area-inset-bottom))
+    max(16px,env(safe-area-inset-left));
+  color:#fff;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 34%,rgba(37,99,235,.30),transparent 34%),
+    radial-gradient(circle at 18% 84%,rgba(239,68,68,.16),transparent 28%),
+    linear-gradient(145deg,#07101f,#0b1730 58%,#170d18);
+}
+
+.overlay.active{
+  display:grid;
+}
+
+.overlay::before{
+  content:"";
+  position:absolute;
+  inset:-30%;
+  background:
+    conic-gradient(
+      from 0deg,
+      transparent 0 22%,
+      rgba(37,99,235,.10) 30%,
+      transparent 40% 68%,
+      rgba(239,68,68,.08) 76%,
+      transparent 86%
+    );
+  animation:slowSpin 14s linear infinite;
+}
+
+@keyframes slowSpin{
+  to{transform:rotate(360deg)}
+}
+
+.draw-stage{
+  position:relative;
+  z-index:3;
+  width:min(900px,100%);
+  max-height:100%;
+  text-align:center;
+}
+
+.draw-kicker{
+  margin-bottom:18px;
+  color:#c7d2e6;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:3px;
+  text-transform:uppercase;
+}
+
+.countdown{
+  position:relative;
+  width:clamp(108px,16vw,132px);
+  height:clamp(108px,16vw,132px);
+  margin:0 auto 22px;
+}
+
+.countdown svg{
+  width:100%;
+  height:100%;
+  display:block;
+  transform:rotate(-90deg);
+}
+
+.count-bg{
+  fill:none;
+  stroke:rgba(255,255,255,.12);
+  stroke-width:9;
+}
+
+.count-progress{
+  fill:none;
+  stroke:url(#ringGradient);
+  stroke-width:9;
+  stroke-linecap:round;
+  stroke-dasharray:339.292;
+  stroke-dashoffset:0;
+}
+
+.count-number{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  font-size:clamp(29px,4vw,35px);
+  font-weight:850;
+  letter-spacing:-1px;
+}
+
+.count-number small{
+  display:block;
+  margin-top:-27px;
+  color:#aebbd0;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.5px;
+}
+
+.roulette-name{
+  width:min(100%,900px);
+  min-height:clamp(90px,18vh,126px);
+  margin:0 auto;
+  padding:0 10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-size:clamp(36px,9vw,88px);
+  line-height:1.02;
+  font-weight:850;
+  letter-spacing:clamp(-3px,-.04em,-1px);
+  overflow-wrap:anywhere;
+  word-break:break-word;
+  text-shadow:0 12px 36px rgba(0,0,0,.34);
+  animation:namePulse .65s ease-in-out infinite alternate;
+}
+
+@keyframes namePulse{
+  from{transform:scale(.98);opacity:.76}
+  to{transform:scale(1.02);opacity:1}
+}
+
+.progress-shell{
+  width:min(600px,90%);
+  height:8px;
+  margin:20px auto 0;
+  overflow:hidden;
+  border-radius:999px;
+  background:rgba(255,255,255,.10);
+}
+
+.progress{
+  width:0%;
+  height:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg,#2563eb 0 78%,#ef4444 100%);
+}
+
+.orbit{
+  position:absolute;
+  left:50%;
+  top:50%;
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+
+.orbit.one{
+  width:min(460px,72vw);
+  height:min(460px,72vw);
+  animation:orbitSpin 10s linear infinite;
+}
+
+.orbit.two{
+  width:min(670px,105vw);
+  height:min(670px,105vw);
+  animation:orbitSpin 16s linear infinite reverse;
+}
+
+.orbit.three{
+  width:min(900px,140vw);
+  height:min(900px,140vw);
+  animation:orbitSpin 24s linear infinite;
+}
+
+.orbit::before{
+  content:"";
+  position:absolute;
+  width:9px;
+  height:9px;
+  left:50%;
+  top:-5px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 0 22px rgba(255,255,255,.6);
+}
+
+.orbit.two::before{
+  background:#ef4444;
+  box-shadow:0 0 24px rgba(239,68,68,.65);
+}
+
+.orbit.three::before{
+  background:#3b82f6;
+  box-shadow:0 0 24px rgba(59,130,246,.7);
+}
+
+@keyframes orbitSpin{
+  to{transform:translate(-50%,-50%) rotate(360deg)}
+}
+
+/* Winner */
+.winner-view{
+  display:none;
+  width:min(900px,100%);
+}
+
+.winner-view.show{
+  display:block;
+  animation:winnerReveal .78s cubic-bezier(.18,.8,.2,1.12) both;
+}
+
+@keyframes winnerReveal{
+  0%{opacity:0;transform:scale(.55) translateY(18px);filter:blur(9px)}
+  72%{opacity:1;transform:scale(1.05);filter:blur(0)}
+  100%{transform:scale(1)}
+}
+
+.winner-icon{
+  width:clamp(76px,12vw,88px);
+  height:clamp(76px,12vw,88px);
+  margin:0 auto 14px;
+  display:grid;
+  place-items:center;
+  border-radius:25px;
+  color:var(--gold);
+  background:#fff;
+  box-shadow:0 18px 46px rgba(0,0,0,.28);
+  font-size:clamp(40px,7vw,46px);
+}
+
+.winner-label{
+  color:#c8d3e6;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:3px;
+  text-transform:uppercase;
+}
+
+.winner-name{
+  max-width:100%;
+  margin:10px auto 24px;
+  color:#fff;
+  font-size:clamp(42px,10vw,96px);
+  line-height:1;
+  font-weight:900;
+  letter-spacing:clamp(-4px,-.045em,-1.4px);
+  overflow-wrap:anywhere;
+  word-break:break-word;
+  text-shadow:0 14px 38px rgba(0,0,0,.34);
+}
+
+.done-btn{
+  min-width:180px;
+  min-height:56px;
+  padding:0 22px;
+  border:0;
+  border-radius:16px;
+  color:#0f172a;
+  background:#fff;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 13px 32px rgba(0,0,0,.22);
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.done-btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 15px 36px rgba(0,0,0,.27);
+}
+.done-btn:active{
+  transform:translateY(0);
+}
+
+.confetti{
+  position:fixed;
+  top:-30px;
+  z-index:10002;
+  width:9px;
+  height:17px;
+  border-radius:3px;
+  pointer-events:none;
+  animation:fall linear forwards;
+}
+
+@keyframes fall{
+  to{
+    transform:translate3d(var(--drift),110vh,0) rotate(900deg);
+    opacity:.96;
+  }
+}
+
+/* Tablet / normal mobile */
+@media (max-width:720px){
+  .app{
+    width:min(100% - 20px,var(--app-max));
+  }
+
+  .hero{
+    margin-bottom:19px;
+  }
+
+  .card-inner{
+    padding:18px;
+  }
+
+  textarea{
+    min-height:250px;
+    padding:16px;
+  }
+
+  .actions{
+    grid-template-columns:1fr;
+  }
+
+  .btn-primary{
+    order:1;
+  }
+
+  .btn-clear{
+    order:2;
+  }
+}
+
+/* Small phones */
+@media (max-width:480px){
+  :root{
+    --radius-lg:23px;
+    --radius-md:17px;
+  }
+
+  .app{
+    width:calc(100% - 14px);
+    padding-top:max(10px,env(safe-area-inset-top));
+  }
+
+  .topbar{
+    margin-bottom:4px;
+  }
+
+  .theme-toggle{
+    min-width:42px;
+    padding:0 7px;
+  }
+
+  .theme-label{
+    display:none;
+  }
+
+  .hero{
+    margin-bottom:17px;
+    padding-inline:4px;
+  }
+
+  .hero h1{
+    font-size:clamp(37px,12vw,55px);
+  }
+
+  .hero p{
+    font-size:13px;
+    line-height:1.55;
+  }
+
+  .card-inner{
+    padding:15px;
+  }
+
+  .input-head{
+    align-items:flex-start;
+    gap:10px;
+  }
+
+  .input-title{
+    padding-top:5px;
+  }
+
+  .participant-pill{
+    max-width:55%;
+    padding:6px 9px;
+  }
+
+  textarea{
+    min-height:230px;
+    max-height:47vh;
+    padding:15px;
+    font-size:15px;
+  }
+
+  .helper{
+    margin-bottom:14px;
+  }
+
+  .btn{
+    min-height:54px;
+  }
+
+  .last-result{
+    padding:14px;
+  }
+
+  .countdown{
+    margin-bottom:18px;
+  }
+
+  .roulette-name{
+    min-height:82px;
+    font-size:clamp(34px,13vw,61px);
+  }
+
+  .winner-name{
+    font-size:clamp(40px,14vw,72px);
+  }
+}
+
+/* Very small phones, including 280–360px */
+@media (max-width:360px){
+  .app{
+    width:calc(100% - 10px);
+  }
+
+  .card-inner{
+    padding:12px;
+  }
+
+  .input-head{
+    flex-direction:column;
+    align-items:stretch;
+  }
+
+  .participant-pill{
+    align-self:flex-start;
+    max-width:100%;
+  }
+
+  textarea{
+    min-height:215px;
+    padding:14px;
+  }
+
+  .hero h1{
+    font-size:36px;
+  }
+
+  .hero p{
+    font-size:12.5px;
+  }
+
+  .done-btn{
+    min-width:150px;
+  }
+}
+
+/* Landscape phones / short viewports */
+@media (orientation:landscape) and (max-height:560px){
+  .app{
+    min-height:auto;
+    padding-top:max(8px,env(safe-area-inset-top));
+  }
+
+  .hero{
+    margin-bottom:12px;
+  }
+
+  .hero h1{
+    font-size:clamp(34px,7vw,48px);
+  }
+
+  .hero p{
+    margin-top:7px;
+    font-size:12.5px;
+  }
+
+  .card-inner{
+    padding:14px;
+  }
+
+  textarea{
+    min-height:150px;
+    max-height:32vh;
+  }
+
+  .helper{
+    margin:8px 2px 11px;
+  }
+
+  .btn{
+    min-height:48px;
+  }
+
+  .overlay{
+    padding-top:max(8px,env(safe-area-inset-top));
+    padding-bottom:max(8px,env(safe-area-inset-bottom));
+  }
+
+  .draw-kicker{
+    margin-bottom:8px;
+  }
+
+  .countdown{
+    width:82px;
+    height:82px;
+    margin-bottom:7px;
+  }
+
+  .count-number{
+    font-size:24px;
+  }
+
+  .count-number small{
+    display:none;
+  }
+
+  .roulette-name{
+    min-height:56px;
+    font-size:clamp(30px,7vw,52px);
+  }
+
+  .progress-shell{
+    margin-top:10px;
+  }
+
+  .winner-icon{
+    width:62px;
+    height:62px;
+    margin-bottom:8px;
+    border-radius:19px;
+    font-size:34px;
+  }
+
+  .winner-label{
+    font-size:10px;
+  }
+
+  .winner-name{
+    margin:6px auto 12px;
+    font-size:clamp(34px,8vw,58px);
+  }
+
+  .done-btn{
+    min-height:46px;
+  }
+}
+
+/* Large desktop */
+@media (min-width:1440px){
+  :root{
+    --app-max:1040px;
+  }
+
+  .app{
+    padding-top:52px;
+  }
+
+  .card-inner{
+    padding:36px;
+  }
+
+  textarea{
+    min-height:300px;
+  }
+}
+
+/* Keyboard / accessibility focus */
+:focus-visible{
+  outline:3px solid rgba(37,99,235,.50);
+  outline-offset:3px;
+}
+
+/* Motion accessibility */
+@media (prefers-reduced-motion:reduce){
+  html{
+    scroll-behavior:auto;
+  }
+
+  *,
+  *::before,
+  *::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+</style>
+</head>
+
+<body>
+<main class="app">
+  <div class="topbar">
+    <button
+      class="theme-toggle"
+      id="themeToggle"
+      type="button"
+      aria-label="Switch color theme"
+      title="Switch color theme"
+    >
+      <span class="theme-icon" id="themeIcon" aria-hidden="true">☾</span>
+      <span class="theme-label" id="themeLabel">Dark mode</span>
+    </button>
+  </div>
+
+  <section class="hero" aria-labelledby="pageTitle">
+    <h1 id="pageTitle"><span class="smile-word">Smile</span> Lucky Draw</h1>
+    <p>Paste the names, start the draw, and let luck choose the winner.</p>
+  </section>
+
+  <section class="draw-card" aria-label="Lucky draw form">
+    <div class="card-inner">
+      <div class="input-head">
+        <label class="input-title" for="names">Participant Names</label>
+        <div class="participant-pill" aria-live="polite">
+          <span id="count">0</span>&nbsp;participants
+        </div>
+      </div>
+
+      <textarea
+        id="names"
+        spellcheck="false"
+        autocomplete="off"
+        autocapitalize="words"
+        placeholder="Enter one name per line&#10;&#10;Example:&#10;Smile&#10;Azami&#10;Tanjim"
+        aria-describedby="nameHelp"
+      ></textarea>
+
+      <div class="helper" id="nameHelp">
+        <span class="helper-tip">One name per line</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-clear" id="clearBtn" type="button">Clear</button>
+        <button class="btn btn-primary" id="startBtn" type="button">Start Lottery</button>
+      </div>
+
+      <div class="last-result" id="lastResult" aria-live="polite">
+        <div class="last-copy">
+          <small>Last Winner</small>
+          <strong id="lastWinner">—</strong>
+        </div>
+        <div class="mini-trophy" aria-hidden="true">🏆</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    © <span id="year"></span> <strong>BHUIYAN MD ISMAIL</strong>. All rights reserved.
+  </footer>
+</main>
+
+<div
+  class="overlay"
+  id="overlay"
+  aria-hidden="true"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Lucky draw in progress"
+>
+  <div class="orbit one" aria-hidden="true"></div>
+  <div class="orbit two" aria-hidden="true"></div>
+  <div class="orbit three" aria-hidden="true"></div>
+
+  <div class="draw-stage">
+    <div id="drawView">
+      <div class="draw-kicker">Choosing a winner</div>
+
+      <div class="countdown" aria-hidden="true">
+        <svg viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2563eb"/>
+              <stop offset="78%" stop-color="#3b82f6"/>
+              <stop offset="100%" stop-color="#ef4444"/>
+            </linearGradient>
+          </defs>
+          <circle class="count-bg" cx="60" cy="60" r="54"></circle>
+          <circle class="count-progress" id="countProgress" cx="60" cy="60" r="54"></circle>
+        </svg>
+        <div class="count-number"><span id="seconds">30</span><small>SEC</small></div>
+      </div>
+
+      <div class="roulette-name" id="rouletteName" aria-live="off">Ready?</div>
+
+      <div class="progress-shell" aria-hidden="true">
+        <div class="progress" id="progress"></div>
+      </div>
+    </div>
+
+    <div class="winner-view" id="winnerView" aria-live="assertive">
+      <div class="winner-icon" aria-hidden="true">🏆</div>
+      <div class="winner-label">Congratulations</div>
+      <div class="winner-name" id="winnerName"></div>
+      <button class="done-btn" id="doneBtn" type="button">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const DRAW_DURATION = 30000;
+  const CIRCLE = 2 * Math.PI * 54;
+
+  const root = document.documentElement;
+  const themeToggle = document.getElementById("themeToggle");
+  const themeIcon = document.getElementById("themeIcon");
+  const themeLabel = document.getElementById("themeLabel");
+  const namesEl = document.getElementById("names");
+  const countEl = document.getElementById("count");
+  const startBtn = document.getElementById("startBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const overlay = document.getElementById("overlay");
+  const drawView = document.getElementById("drawView");
+  const winnerView = document.getElementById("winnerView");
+  const rouletteName = document.getElementById("rouletteName");
+  const secondsEl = document.getElementById("seconds");
+  const progressEl = document.getElementById("progress");
+  const countProgress = document.getElementById("countProgress");
+  const winnerName = document.getElementById("winnerName");
+  const doneBtn = document.getElementById("doneBtn");
+  const lastResult = document.getElementById("lastResult");
+  const lastWinner = document.getElementById("lastWinner");
+
+  let drawRunning = false;
+  let previousFocus = null;
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+  countProgress.style.strokeDasharray = String(CIRCLE);
+
+  function applyTheme(theme){
+    const dark = theme === "dark";
+    root.setAttribute("data-theme", dark ? "dark" : "light");
+    themeIcon.textContent = dark ? "☀" : "☾";
+    themeLabel.textContent = dark ? "Light mode" : "Dark mode";
+
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if(themeMeta){
+      themeMeta.setAttribute("content", dark ? "#09111f" : "#f6f8fc");
+    }
+  }
+
+  function initializeTheme(){
+    const saved = localStorage.getItem("smile-lucky-theme");
+
+    if(saved === "light" || saved === "dark"){
+      applyTheme(saved);
+      return;
+    }
+
+    const prefersDark =
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+    applyTheme(prefersDark ? "dark" : "light");
+  }
+
+  themeToggle.addEventListener("click", () => {
+    const current = root.getAttribute("data-theme");
+    const next = current === "dark" ? "light" : "dark";
+    localStorage.setItem("smile-lucky-theme", next);
+    applyTheme(next);
+  });
+
+  function getNames(){
+    return namesEl.value
+      .split(/\r?\n/)
+      .map(name => name.trim())
+      .filter(Boolean);
+  }
+
+  function updateCount(){
+    const total = getNames().length;
+    countEl.textContent = String(total);
+    startBtn.disabled = total < 2 || drawRunning;
+  }
+
+  function secureRandomIndex(max){
+    if(!Number.isInteger(max) || max <= 0){
+      throw new Error("Invalid random range.");
+    }
+
+    if(!window.crypto || !window.crypto.getRandomValues){
+      throw new Error("Secure random selection is not supported in this browser.");
+    }
+
+    const maxUint = 0x100000000;
+    const limit = maxUint - (maxUint % max);
+    const buffer = new Uint32Array(1);
+
+    do{
+      window.crypto.getRandomValues(buffer);
+    }while(buffer[0] >= limit);
+
+    return buffer[0] % max;
+  }
+
+  function securePick(list){
+    return list[secureRandomIndex(list.length)];
+  }
+
+  function launchConfetti(){
+    const colors = ["#ffffff","#2563eb","#60a5fa","#ef4444","#f59e0b"];
+    const width = window.innerWidth;
+
+    let amount = 110;
+    if(width < 520) amount = 68;
+    if(width < 360) amount = 48;
+
+    for(let i = 0; i < amount; i++){
+      const piece = document.createElement("div");
+      piece.className = "confetti";
+      piece.style.left = (Math.random() * 100) + "vw";
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.setProperty("--drift", (Math.random() * 280 - 140) + "px");
+      piece.style.animationDuration = (2.6 + Math.random() * 2.6) + "s";
+      piece.style.animationDelay = (Math.random() * .48) + "s";
+      piece.style.transform = "rotate(" + (Math.random() * 180) + "deg)";
+      document.body.appendChild(piece);
+
+      setTimeout(() => piece.remove(), 5900);
+    }
+  }
+
+  function openOverlay(){
+    previousFocus = document.activeElement;
+    overlay.classList.add("active");
+    overlay.setAttribute("aria-hidden","false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeOverlay(){
+    if(drawRunning) return;
+
+    overlay.classList.remove("active");
+    overlay.setAttribute("aria-hidden","true");
+    document.body.style.overflow = "";
+
+    if(previousFocus && typeof previousFocus.focus === "function"){
+      previousFocus.focus();
+    }
+  }
+
+  function startLottery(){
+    if(drawRunning) return;
+
+    const names = getNames();
+
+    if(names.length < 2){
+      alert("Please enter at least 2 names.");
+      namesEl.focus();
+      return;
+    }
+
+    let finalWinner;
+
+    try{
+      finalWinner = securePick(names);
+    }catch(error){
+      alert(error.message || "Unable to start the lottery.");
+      return;
+    }
+
+    drawRunning = true;
+    updateCount();
+
+    openOverlay();
+
+    drawView.style.display = "block";
+    winnerView.classList.remove("show");
+    rouletteName.textContent = securePick(names);
+    progressEl.style.width = "0%";
+    countProgress.style.strokeDashoffset = "0";
+    secondsEl.textContent = "30";
+
+    const startTime = performance.now();
+    let nextShuffle = 0;
+
+    function animate(now){
+      const elapsed = now - startTime;
+      const ratio = Math.min(elapsed / DRAW_DURATION, 1);
+      const remaining = Math.max(
+        0,
+        Math.ceil((DRAW_DURATION - elapsed) / 1000)
+      );
+
+      secondsEl.textContent = String(remaining);
+      progressEl.style.width = (ratio * 100).toFixed(2) + "%";
+      countProgress.style.strokeDashoffset = String(CIRCLE * ratio);
+
+      const shuffleInterval = 68 + Math.pow(ratio,3.15) * 590;
+
+      if(now >= nextShuffle && ratio < 1){
+        rouletteName.textContent = securePick(names);
+        nextShuffle = now + shuffleInterval;
+      }
+
+      if(ratio < 1){
+        requestAnimationFrame(animate);
+        return;
+      }
+
+      rouletteName.textContent = finalWinner;
+
+      setTimeout(() => {
+        revealWinner(finalWinner);
+      }, 500);
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  function revealWinner(name){
+    drawRunning = false;
+    updateCount();
+
+    drawView.style.display = "none";
+    winnerName.textContent = name;
+    winnerView.classList.add("show");
+
+    lastWinner.textContent = name;
+    lastResult.classList.add("show");
+
+    if("vibrate" in navigator){
+      try{
+        navigator.vibrate([90,60,140]);
+      }catch(_){}
+    }
+
+    launchConfetti();
+
+    setTimeout(() => {
+      doneBtn.focus();
+    }, 200);
+  }
+
+  namesEl.addEventListener("input", updateCount);
+
+  clearBtn.addEventListener("click", () => {
+    if(drawRunning) return;
+
+    namesEl.value = "";
+    lastWinner.textContent = "—";
+    lastResult.classList.remove("show");
+    updateCount();
+    namesEl.focus();
+  });
+
+  startBtn.addEventListener("click", startLottery);
+  doneBtn.addEventListener("click", closeOverlay);
+
+  document.addEventListener("keydown", (event) => {
+    if(
+      event.key === "Escape" &&
+      overlay.classList.contains("active") &&
+      !drawRunning
+    ){
+      closeOverlay();
+    }
+  });
+
+  // Keep the dialog keyboard focus contained when the winner screen is open.
+  overlay.addEventListener("keydown", (event) => {
+    if(event.key !== "Tab" || drawRunning) return;
+
+    const focusables = overlay.querySelectorAll(
+      'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+
+    if(!focusables.length) return;
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+
+    if(event.shiftKey && document.activeElement === first){
+      event.preventDefault();
+      last.focus();
+    }else if(!event.shiftKey && document.activeElement === last){
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  initializeTheme();
+  updateCount();
+})();
+</script>
+</body>
+</html>
